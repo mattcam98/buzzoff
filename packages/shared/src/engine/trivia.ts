@@ -116,6 +116,7 @@ function finish(r: TriviaRound, c: ActiveClue, winnerId: string | null, ctx: Ctx
   const clue = r.board[c.cat].clues[c.idx];
   clue.used = true;
   clue.winnerId = winnerId;
+  clue.misses = c.judgments.filter((j) => !j.correct).length;
   ctx.events.push({ type: 'clue.result' });
 }
 
@@ -172,6 +173,7 @@ function cancelClue(g: GameState, r: TriviaRound): void {
   const clue = r.board[c.cat].clues[c.idx];
   clue.used = false;
   clue.winnerId = null;
+  delete clue.misses;
   r.clue = null;
   r.stage = 'board';
 }

@@ -1,6 +1,6 @@
 /** Creates, finds, restores and expires rooms. */
 import {
-  applySystem, assembleRounds, createGame, GameError, normalizeRoomCode, playedContent,
+  applySystem, assembleRounds, createGame, GameError, normalizeRoomCode, playedContent, spareCategories,
   type ContentPool, type CreateGameRequest, type CreateGameResponse,
 } from '@buzzoff/shared';
 import type { PlayLog } from './playLog';
@@ -102,12 +102,19 @@ export class Rooms {
     log.info('rematch', { code: room.code, rules: rules.name, players: room.state.order.length });
   }
 
-  /** Swap one category of the round being introduced for another from the game's packs, as they are now. */
-  async reroll(room: Room, cat: number) {
+  /** Swap one category of the round being introduced for another from the game's packs, as they are now: the one picked, or the freshest. */
+  async reroll(room: Room, cat: number, pick?: string) {
     const packIds = room.state.packIds;
     if (!packIds?.length) throw new GameError('content', 'This game was set up before categories could be changed');
     const { pool } = await this.content(packIds);
-    room.reroll(cat, pool.categories, this.playLog.current);
+    room.reroll(cat, pool.categories, this.playLog.current, pick);
+  }
+
+  /** The categories the host could swap in by name, in alphabetical order. */
+  async spare(room: Room): Promise<{ id: string; title: string }[]> {
+    if (!room.state.packIds?.length) return [];
+    const { pool } = await this.content(room.state.packIds);
+    return spareCategories(room.state, pool.categories).map(({ id, title }) => ({ id, title })).sort((a, b) => a.title.localeCompare(b.title));
   }
 
   async remove(code: string) {

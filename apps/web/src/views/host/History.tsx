@@ -3,7 +3,7 @@ import { accuracy, averageBuzzMs, type GameResult } from '@buzzoff/shared';
 import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import { api } from '../../lib/api';
-import { fmtDayTime, fmtMs, fmtPercent, fmtScore } from '../../lib/format';
+import { fmtDayTime, fmtMs, fmtPercent, fmtScore, plural } from '../../lib/format';
 import { Avatar, Button, toast } from '../../ui/kit';
 import { HostShell, PageHead, useShell } from './HostShell';
 
@@ -65,7 +65,7 @@ function Results() {
             🏆
           </span>
           <h2>No winners yet</h2>
-          <p>Finish a game and it’ll show up here, bragging rights and all.</p>
+          <p>Finished games show up here.</p>
           <Link href="/host/new" className="bz-btn bz-btn--primary">
             Host a game
           </Link>
@@ -158,7 +158,52 @@ function ResultCard({ result, onRemove }: { result: GameResult; onRemove: () => 
           </tbody>
         </table>
       </div>
-      <p className="mg-result__foot">Buzz times are measured on the server, from when the buzzers open to when each buzz arrives. They include network delay, so they’re not reaction times.</p>
+      {!!(result.questions?.length || result.surveys?.length) && <Asked result={result} />}
+      <p className="mg-result__foot">Buzz times are measured on the server and include network delay, so they’re not reaction times.</p>
     </article>
+  );
+}
+
+/** What was asked and how it went: which questions nobody got, and what was typed in the survey round. */
+function Asked({ result }: { result: GameResult }) {
+  const questions = result.questions ?? [];
+  const got = questions.filter((q) => q.right.length).length;
+  return (
+    <details className="mg-result__asked">
+      <summary>
+        {questions.length ? `${got} of ${plural(questions.length, 'question')} answered correctly` : 'Survey answers'}
+      </summary>
+      {questions.length > 0 && (
+        <div className="mg-table-wrap" tabIndex={0} role="group" aria-label={`Questions asked in ${result.name}`}>
+          <table className="mg-table">
+            <thead>
+              <tr>
+                <th scope="col">Category</th>
+                <th scope="col">Value</th>
+                <th scope="col">Answer</th>
+                <th scope="col">Got it</th>
+                <th scope="col">Wrong answers</th>
+              </tr>
+            </thead>
+            <tbody>
+              {questions.map((q, i) => (
+                <tr key={i}>
+                  <td>{q.category}</td>
+                  <td className="bz-num">{q.value ?? 'Final'}</td>
+                  <td>{q.answer}</td>
+                  <td>{q.right.join(', ') || <span className="mg-muted">Nobody</span>}</td>
+                  <td>{q.wrong || '–'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {result.surveys?.map((s, i) => (
+        <p key={i} className="mg-muted">
+          <strong>{s.question}</strong> {s.responses.map((r) => `${r.name}: ${r.text ? `“${r.text}”` : 'no answer'} (${r.points})`).join(' · ')}
+        </p>
+      ))}
+    </details>
   );
 }

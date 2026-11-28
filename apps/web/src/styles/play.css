@@ -285,6 +285,7 @@ html.kb-open .play__main {
   gap: var(--gap);
 }
 .play__clue {
+  position: relative;
   min-height: 0;
   max-height: 44cqh;
   display: flex;
@@ -498,6 +499,7 @@ html.kb-open .play__main {
 }
 /* Rows are up to 68px tall and give height back evenly when the screen is short. */
 .play__panel > .play__grid {
+  position: relative;
   flex: 0 1 calc(2.6em + var(--rows, 5) * 73px);
   min-height: 0;
   display: grid;
@@ -511,6 +513,73 @@ html.kb-open .play__main {
   grid-template-rows: minmax(2.3em, auto);
   grid-auto-rows: minmax(30px, 1fr);
   gap: 5px;
+}
+/* A category with a description: a dot says so, and holding the title shows it, as on the host's console. */
+.play [data-peek] {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.play [data-peek]::after {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 4px;
+  height: 4px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  vertical-align: middle;
+}
+/* In a narrow column the dot sits in the corner, clear of the words. */
+.play__col span[data-peek]::after {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  margin: 0;
+}
+.play [data-peek='open'] {
+  color: var(--buzz);
+}
+.play [data-peek='open']::after {
+  background: var(--buzz);
+}
+/* Laid over what is underneath, full width, so nothing moves while a title is held. */
+.play__blurb {
+  position: absolute;
+  top: calc(2.6em + 6px);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--ink-700);
+  box-shadow: var(--shadow);
+  font-family: var(--font-body, inherit);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text);
+  pointer-events: none;
+}
+.play__blurb strong {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--buzz);
+}
+.play__clue > .play__blurb {
+  top: calc(clamp(10px, 2cqh, 14px) + 1.6em);
+  left: 10px;
+  right: 10px;
 }
 .play__col span {
   display: grid;

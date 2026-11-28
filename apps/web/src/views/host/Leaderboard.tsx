@@ -86,7 +86,7 @@ function Board() {
             🏆
           </span>
           <h2>No standings yet</h2>
-          <p>The first finished game with two or more players starts the leaderboard. Solo games are practice and don’t count.</p>
+          <p>The first finished game with two or more players starts the leaderboard. Solo games don’t count.</p>
           <Link href="/host/new" className="bz-btn bz-btn--primary">
             Host a game
           </Link>

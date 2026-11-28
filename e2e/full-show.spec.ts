@@ -167,6 +167,15 @@ test('a full show from lobby to champion', async ({ browser, request }) => {
   expect([await tvCats.nth(0).innerText(), await tvCats.nth(2).innerText()]).toEqual([dealt[0], dealt[2]]);
   await expect(tvCats).toHaveCount(3);
   await snap(tv, 'tv-intro-rerolled');
+  // Rather than reroll until the one they want turns up, the host can pick it from the list of everything not in the game.
+  await host.getByRole('button', { name: 'Or choose from the list' }).click();
+  const choose = cats.nth(2).getByRole('combobox');
+  const wanted = await choose.locator('option').nth(1).innerText();
+  await choose.selectOption({ index: 1 });
+  await expect(tvCats.nth(2)).toHaveText(wanted, { ignoreCase: true });
+  await snap(host, 'host-intro-choose');
+  await key(host, 'u', /Undo category change/);
+  await expect(tvCats.nth(2)).toHaveText(dealt[2]);
   // This test's board was chosen by hand, so the swap is taken back: it is a step like any other.
   await key(host, 'u', /Undo category change/);
   await expect(tvCats.nth(1)).toHaveText(dealt[1]);

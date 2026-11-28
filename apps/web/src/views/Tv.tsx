@@ -221,12 +221,16 @@ function Lobby({ pub, join }: { pub: PublicView; join: { url: string; label: str
     <main className="tv-lobby">
       <section className="tv-lobby__join">
         <Logo />
+        {/* Most of a room joins by pointing a camera at the screen, so the code to scan is the biggest thing on it. */}
+        <div className="tv-lobby__qr">
+          {qr && <img src={qr} alt="QR code to join this game" />}
+          <p>
+            <strong>Scan to join</strong>
+            <span>with your phone’s camera</span>
+          </p>
+        </div>
         <p className="tv-lobby__step">
-          <span>1</span> On your phone, go to
-        </p>
-        <p className="tv-lobby__url">{join.label}</p>
-        <p className="tv-lobby__step">
-          <span>2</span> Enter the room code
+          Or go to <b className="tv-lobby__url">{join.label}</b> and enter
         </p>
         <div className="tv-lobby__code" aria-label={`Room code ${pub.code.split('').join(' ')}`}>
           {pub.code.split('').map((ch, i) => (
@@ -234,10 +238,6 @@ function Lobby({ pub, join }: { pub: PublicView; join: { url: string; label: str
               {ch}
             </b>
           ))}
-        </div>
-        <div className="tv-lobby__qr">
-          {qr && <img src={qr} alt="QR code to join this game" />}
-          <span>or scan to jump straight in</span>
         </div>
       </section>
 

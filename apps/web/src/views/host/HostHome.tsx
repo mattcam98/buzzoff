@@ -93,7 +93,7 @@ function Dashboard() {
             <br />
             <span>Who’s playing?</span>
           </h1>
-          <p className="mg-hero__lead">Put the room code on the TV, let everyone join from their phone, and run the show from here.</p>
+          <p className="mg-hero__lead">Put the TV view on the big screen, let everyone join from their phone, and run the show from here.</p>
           <Link href="/host/new" className="bz-btn bz-btn--primary bz-btn--l">
             Host a game
           </Link>
@@ -122,7 +122,7 @@ function Dashboard() {
           </div>
         ) : games.length === 0 ? (
           <div className="bz-card mg-empty mg-empty--inline">
-            <p>No games on the go. The stage is all yours.</p>
+            <p>No games on the go.</p>
           </div>
         ) : (
           <ul className="mg-games">

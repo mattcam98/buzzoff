@@ -84,6 +84,8 @@ export interface BoardClue {
   used: boolean;
   /** Who answered correctly, once played. */
   winnerId: string | null;
+  /** How many wrong answers it drew, once played. (A game saved before this existed has none.) */
+  misses?: number;
 }
 
 export interface BoardCategory {

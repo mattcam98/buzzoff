@@ -228,7 +228,9 @@ question once it was asked; the surveys once Fast Money began. It is recorded
 when a game finishes, and when a room is closed or expires part-way through.
 `assembleRounds` and the reroll deal what has never been played first, then
 what has rested longest; hand-picks ignore it. A category the host rerolls
-away is not offered again in that game while any other is left.
+away is not offered again in that game while any other is left (the host can
+still name it), and is recorded as played when the game is, so the categories
+a room turns down are not the first ones dealt to every game after it.
 
 A pack category is a pool. It may hold several clues at the same value, and
 `pickClues` gives a board one clue at each of the category's lowest values:

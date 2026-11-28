@@ -2,20 +2,28 @@
  * The host's live console: everything needed to run a show from one screen,
  * with the next sensible action always on the space bar.
  */
-import { canStart, CUE_NAMES, notReady, type CueName, type HostAction, type HostRoomView, type PublicPlayer, type PublicView } from '@buzzoff/shared';
+import { canStart, CUE_NAMES, notReady, type CueName, type AnswerLookup, type HostAction, type HostRoomView, type PublicPlayer, type PublicView } from '@buzzoff/shared';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { api, ApiFailure } from '../../lib/api';
 import { useConnection, type Snapshot } from '../../lib/connection';
 import { byScore, fmtScore, joinAddress, placings, playerMap, plural } from '../../lib/format';
-import { useHotkeys } from '../../lib/hooks';
+import { useHotkeys, useWakeLock } from '../../lib/hooks';
 import { storage } from '../../lib/storage';
 import { roundBlurb, Score } from '../../ui/game';
 import { Avatar, Button, Connecting, cx, Logo, Modal, Notice, toast } from '../../ui/kit';
 import { FastMoneyStage, FinalStage, TriviaStage } from './console/Stages';
-import { usePeek } from './console/peek';
+import { usePeek } from '../../lib/peek';
 import '../../styles/game.css';
 import '../../styles/console.css';
+
+/** A question whose answer the host wants to check: what is on the card, and what a player wrote if they wrote it. */
+export interface CheckTarget {
+  question: string;
+  answer: string;
+  accept: string[];
+  given?: string;
+}
 
 export interface StageProps {
   pub: PublicView;
@@ -23,6 +31,8 @@ export interface StageProps {
   snap: Snapshot;
   players: Record<string, PublicPlayer>;
   run: (action: HostAction) => Promise<boolean>;
+  /** Open the answer check for a question. */
+  check: (target: CheckTarget) => void;
 }
 
 const CUES: Record<CueName, [string, string]> = {
@@ -86,8 +96,11 @@ export function HostConsole({ code }: { code: string }) {
 
 function Console({ code, hostKey }: { code: string; hostKey: string }) {
   const { conn, snap } = useConnection('host', code, hostKey);
+  // The show is run from a phone as often as a laptop, and a locked phone drops the room.
+  useWakeLock();
   const [help, setHelp] = useState(false);
   const [managing, setManaging] = useState<string | null>(null);
+  const [checking, setChecking] = useState<CheckTarget | null>(null);
 
   const run = async (action: HostAction) => {
     const ack = await conn.host(action);
@@ -116,7 +129,7 @@ function Console({ code, hostKey }: { code: string; hostKey: string }) {
       e.preventDefault();
       focused?.closest('button')?.blur();
     }
-  }, !help && !managing);
+  }, !help && !managing && !checking);
 
   if (snap.status === 'rejected') {
     return (
@@ -141,7 +154,7 @@ function Console({ code, hostKey }: { code: string; hostKey: string }) {
   if (!pub || !host) return <Connecting title="Opening the console…" />;
 
   const players = playerMap(pub);
-  const props: StageProps = { pub, host, snap, players, run };
+  const props: StageProps = { pub, host, snap, players, run, check: setChecking };
 
   return (
     <div className="bz-stage hc">
@@ -238,6 +251,7 @@ function Console({ code, hostKey }: { code: string; hostKey: string }) {
       </div>
 
       {managing && players[managing] && <ManagePlayer {...props} player={players[managing]} onClose={() => setManaging(null)} />}
+      {checking && <CheckAnswer code={code} target={checking} onClose={() => setChecking(null)} />}
       {help && (
         <Modal title="Keyboard shortcuts" onClose={() => setHelp(false)}>
           <dl className="hc-keys">
@@ -312,7 +326,7 @@ function Stage(props: StageProps) {
         <p>
           {roundBlurb(round)}
           <br />
-          The title card is on the TV. Begin once you’ve introduced the round.
+          The title card is on the TV. Begin when the room is ready.
         </p>
         <IntroCategories pub={pub} round={round} />
         <div className="hc-actions">
@@ -332,18 +346,31 @@ function Stage(props: StageProps) {
 
 /**
  * The categories of the round being introduced. Until the round begins, any one of them can be swapped for
- * another drawn at random from the game's packs; the rest stay as they are. Holding a title shows its description.
+ * another from the game's packs, drawn at random or chosen by name; the rest stay as they are. Holding a title
+ * shows its description.
  */
 function IntroCategories({ pub, round }: { pub: PublicView; round: NonNullable<PublicView['round']> }) {
   const [busy, setBusy] = useState(false);
   const { peek, holdable } = usePeek();
   const cats = round.mode === 'trivia' ? round.board : round.mode === 'final' ? [{ title: round.category, blurb: undefined }] : [];
+  // Everything that could be swapped in, fetched the first time the host asks to choose and again after each change.
+  const [spare, setSpare] = useState<{ id: string; title: string }[] | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  const titles = cats.map((cat) => cat.title).join('|');
+  useEffect(() => {
+    if (!choosing) return;
+    let cancelled = false;
+    api.spareCategories(pub.code).then((list) => !cancelled && setSpare(list), () => !cancelled && setChoosing(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [choosing, pub.code, titles]);
   if (!cats.length) return null;
   const peeked = peek === null ? null : cats[peek];
-  const reroll = async (cat: number) => {
+  const reroll = async (cat: number, pick?: string) => {
     setBusy(true);
     try {
-      await api.reroll(pub.code, cat);
+      await api.reroll(pub.code, cat, pick);
     } catch (err) {
       toast(err instanceof ApiFailure ? err.message : 'Couldn’t change the category', 'error');
     } finally {
@@ -363,9 +390,20 @@ function IntroCategories({ pub, round }: { pub: PublicView; round: NonNullable<P
               ) : (
                 <strong>{cat.title}</strong>
               )}
-              <Button size="s" variant="ghost" disabled={busy || pub.paused} onClick={() => reroll(i)} aria-label={`Reroll ${cat.title}`}>
-                Reroll
-              </Button>
+              {choosing && spare ? (
+                <select className="bz-select" aria-label={`Category to play instead of ${cat.title}`} value="" disabled={busy || pub.paused} onChange={(e) => e.target.value && void reroll(i, e.target.value)}>
+                  <option value="">Swap for…</option>
+                  {spare.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <Button size="s" variant="ghost" disabled={busy || pub.paused} onClick={() => reroll(i)} aria-label={`Reroll ${cat.title}`}>
+                  Reroll
+                </Button>
+              )}
             </li>
           ))}
         </ul>
@@ -377,8 +415,11 @@ function IntroCategories({ pub, round }: { pub: PublicView; round: NonNullable<P
         )}
       </div>
       <p className="hc-note">
-        Not keen on {cats.length > 1 ? 'one' : 'it'}? Reroll swaps it for a random category from the pack{cats.length > 1 && ' and leaves the rest alone'}.
-        {cats.some((cat) => cat.blurb) && ' Hold a title to read its description.'}
+        Reroll swaps {cats.length > 1 ? 'a category' : 'it'} for a random one.
+        {cats.some((cat) => cat.blurb) && ' Hold a title to read its description.'}{' '}
+        <button type="button" className="mg-link" onClick={() => setChoosing(!choosing)}>
+          {choosing ? 'Back to rerolling' : 'Or choose from the list'}
+        </button>
       </p>
     </div>
   );
@@ -424,14 +465,14 @@ function LobbyStage({ pub, run }: StageProps) {
         </div>
         <ol className="hc-lobby__steps">
           <li>
-            Open <a href={`/tv/${pub.code}`} target="_blank" rel="noreferrer">the TV view ↗</a> on the big screen and make it full screen. Click it once to turn the sound on.
+            Open <a href={`/tv/${pub.code}`} target="_blank" rel="noreferrer">the TV view ↗</a> on the big screen. Click it once for sound.
           </li>
           <li>
-            Friends scan the QR code or enter the room code. <button className="hc-link" onClick={copy}>Copy join link</button>
+            Players scan the QR code or enter the room code. <button className="hc-link" onClick={copy}>Copy join link</button>
           </li>
           <li>
-            Everyone taps <strong>I’m ready</strong> on their phone, then you start the show
-            {pub.players.length > 0 && ` (${ready} of ${pub.players.length} ready so far)`}.
+            Everyone taps <strong>I’m ready</strong>, then you start the show
+            {pub.players.length > 0 && ` (${ready} of ${pub.players.length} ready)`}.
           </li>
         </ol>
       </div>
@@ -606,8 +647,77 @@ function Roster({ pub, snap, run, onManage }: StageProps & { onManage: (id: stri
           ))}
         </ul>
       )}
-      <p className="hc-note">Ping is the round trip from the server to each phone. Click a player to rename, eliminate or remove them, or to give them the board.</p>
+      <p className="hc-note">Tap a player to rename or remove them, or to give them the board. The ms figure is their ping.</p>
     </section>
+  );
+}
+
+/**
+ * Settling a disputed answer without leaving the console. It opens on what Wikipedia says about the
+ * answer in question (the one a player wrote, else the one on the card); the host can look up
+ * whatever was actually said instead, or take the question to a web search.
+ */
+function CheckAnswer({ code, target, onClose }: { code: string; target: CheckTarget; onClose: () => void }) {
+  const [term, setTerm] = useState(target.given || target.answer);
+  const [looked, setLooked] = useState(term);
+  const [found, setFound] = useState<{ state: 'loading' | 'error' } | { state: 'done'; result: AnswerLookup | null }>({ state: 'loading' });
+  useEffect(() => {
+    let cancelled = false;
+    setFound({ state: 'loading' });
+    api.lookup(code, looked).then(
+      ({ result }) => !cancelled && setFound({ state: 'done', result }),
+      () => !cancelled && setFound({ state: 'error' }),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [code, looked]);
+  // A dialog puts the keyboard's focus in its first field. On a phone that would bring up the keyboard over the answer.
+  useEffect(() => {
+    if (window.matchMedia('(pointer: coarse)').matches && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  }, []);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (term.trim()) setLooked(term.trim());
+  };
+  return (
+    <Modal title="Check an answer" onClose={onClose}>
+      <div className="hc-check">
+        <p className="hc-check__q">{target.question}</p>
+        <p className="hc-check__card">
+          On the card: <strong>{target.answer}</strong>
+          {target.accept.length > 0 && ` · also ${target.accept.join(', ')}`}
+        </p>
+        <form className="hc-check__form" onSubmit={submit}>
+          <input className="bz-input" value={term} onChange={(e) => setTerm(e.target.value)} maxLength={200} aria-label="Answer to look up" placeholder="The answer a player gave" />
+          <Button type="submit" variant="primary" disabled={!term.trim()}>
+            Look up
+          </Button>
+        </form>
+        <div className="hc-check__result" aria-live="polite">
+          {found.state === 'loading' && <i className="bz-spinner" aria-label="Looking it up" />}
+          {found.state === 'error' && <p>Couldn’t reach Wikipedia. Try the web search instead.</p>}
+          {found.state === 'done' && !found.result && <p>Nothing on Wikipedia for “{looked}”.</p>}
+          {found.state === 'done' && found.result && (
+            <>
+              <strong>{found.result.title}</strong>
+              <p>{found.result.extract || 'No summary for this article.'}</p>
+              <a className="hc-link" href={found.result.url} target="_blank" rel="noreferrer">
+                Read more on Wikipedia ↗
+              </a>
+            </>
+          )}
+        </div>
+      </div>
+      <div className="bz-modal__actions">
+        <a className="bz-btn bz-btn--ghost" href={`https://www.google.com/search?q=${encodeURIComponent(`${target.question} ${looked}`)}`} target="_blank" rel="noreferrer">
+          Search the web ↗
+        </a>
+        <Button variant="primary" onClick={onClose}>
+          Done
+        </Button>
+      </div>
+    </Modal>
   );
 }
 

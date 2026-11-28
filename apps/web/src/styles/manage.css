@@ -1360,6 +1360,25 @@
   color: var(--text-faint);
   font-size: 0.75rem;
 }
+/* Not a scroller itself, so without this the wide table inside would stretch the whole card. */
+.mg-result__asked {
+  min-width: 0;
+}
+/* Words rather than figures: read from the left, and a long answer may wrap. */
+.mg-result__asked .mg-table td {
+  text-align: left;
+  white-space: normal;
+}
+.mg-result__asked .mg-table th {
+  text-align: left;
+}
+.mg-result__asked > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.mg-result__asked[open] > summary {
+  margin-bottom: 8px;
+}
 
 /* ---------------------------------------------------------------- settings */
 

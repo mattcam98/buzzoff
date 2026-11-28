@@ -50,7 +50,7 @@ const LENS_VIEW: Record<Lens, { label: string; columns: [Column, Column, Column]
       { label: 'Average', value: (e) => whole(averageScore(e)) },
       { label: 'Best', value: (e) => fmtScore(e.best) },
     ],
-    note: 'Formats score differently, so points say more about how much someone has played than how well.',
+    note: 'Formats score differently, so points show how much someone has played more than how well.',
   },
   accuracy: {
     label: 'Accuracy',
@@ -67,7 +67,7 @@ const LENS_VIEW: Record<Lens, { label: string; columns: [Column, Column, Column]
       { label: 'Buzzes won', value: (e) => String(e.stats.buzzWins) },
       { label: 'Avg buzz', value: (e) => ms(averageBuzzMs(e.stats)) },
     ],
-    note: 'First in is the share of a player’s buzzes that reached the server before anyone else’s. Buzz times include network delay, so they’re not reaction times.',
+    note: 'First in is how often a player’s buzz beat everyone else’s. Buzz times include network delay, so they’re not reaction times.',
   },
 };
 
@@ -283,8 +283,7 @@ function SamePerson({ entry, others, tools }: { entry: LeaderboardEntry; others:
     <section className="lb-sheet__part">
       <h3>Same person, counted twice?</h3>
       <p className="lb-note">
-        Players are recognised by their phone, whatever name they type. A new phone or a cleared browser starts a new entry. Merge that entry into this one and its games
-        count here.
+        Players are recognised by their phone, so a new phone or a cleared browser starts a new entry. Merge it into this one to count its games here.
       </p>
       {others.length > 0 && (
         <div className="lb-merge">

@@ -150,7 +150,7 @@ export function Connecting({ title }: { title: string }) {
   }, []);
   return (
     <Notice title={title} busy>
-      {slow && <p>This is taking a while. Check the connection. BuzzOff needs WebSockets, which some networks and reverse proxies block.</p>}
+      {slow && <p>This is taking a while. Check your connection. Some networks block the live link (WebSockets) BuzzOff needs.</p>}
     </Notice>
   );
 }

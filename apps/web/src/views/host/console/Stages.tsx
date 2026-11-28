@@ -5,7 +5,7 @@ import { fmtDelta, fmtScore, plural } from '../../../lib/format';
 import { BuzzLadder, Die, rollLeaders, Seconds } from '../../../ui/game';
 import { Avatar, Button, cx, TimerBar } from '../../../ui/kit';
 import type { StageProps } from '../HostConsole';
-import { usePeek } from './peek';
+import { usePeek } from '../../../lib/peek';
 
 function TimerTools({ pub, snap, run, running }: Pick<StageProps, 'pub' | 'snap' | 'run'> & { running: boolean }) {
   if (!running) return null;
@@ -189,8 +189,13 @@ export function TriviaStage(props: StageProps & { round: TriviaPublic; secret: T
             Reveal answer
           </Button>
         )}
+        {clue.stage !== 'wager' && secret.clue && (
+          <Button variant="ghost" onClick={() => props.check({ question: secret.clue!.question, answer: secret.clue!.answer, accept: secret.clue!.accept })}>
+            Check answer
+          </Button>
+        )}
         {/* Not a hint for the players: this takes the question out of play, as if it had never been picked. */}
-        <Button variant="ghost" title="Take this question out of play and go back to the board" onClick={() => confirm('Cancel this question? Any points from it are taken back, and it goes back on the board to be picked again.') && run({ t: 'clue.cancel' })}>
+        <Button variant="ghost" title="Take this question out of play and go back to the board" onClick={() => confirm('Cancel this question? Its points are taken back and it returns to the board.') && run({ t: 'clue.cancel' })}>
           Cancel question
         </Button>
       </div>
@@ -256,8 +261,8 @@ function RollStage({ pub, players, run, round, roll }: StageProps & { round: Tri
         </Button>
       </div>
       <p className="hc-note">
-        Players tap their phone to roll. The highest roll picks the first clue, and ties roll again automatically. There’s no clock, so use the button above to
-        roll for anyone who’s away. To skip the roll, click a player and give them the board.
+        Players tap their phone to roll. The highest roll picks first, and ties roll again. Use the button above to roll for anyone who’s away, or tap a player
+        to give them the board.
       </p>
     </section>
   );
@@ -369,13 +374,13 @@ export function FastMoneyStage({ pub, snap, players, run, round, secret }: Stage
       ) : null}
       {round.stage === 'reveal' && (
         <p className="hc-note">
-          One press reveals a whole question: {round.turns.flat().length > 1 && round.revealMode === 'atEnd' ? 'each contestant’s answer, then its points, one after the other' : 'the answer, then its points'}.
-          Press again to skip a wait, pause to hold it there, and undo takes the question back.
+          One press reveals a whole question: {round.turns.flat().length > 1 && round.revealMode === 'atEnd' ? 'each answer, then its points' : 'the answer, then its points'}.
+          Press again to skip a wait. Undo takes the question back.
         </p>
       )}
       {round.stage !== 'ready' && (
         <p className="hc-note">
-          A match marked “close” allowed for a typo, so check it before you reveal. You can change any match, or type in an answer a player said out loud.
+          Check any match marked “close” before you reveal it. You can change a match, or type in an answer a player said out loud.
         </p>
       )}
     </section>
@@ -431,7 +436,7 @@ function FmRow({ name, response, answers, state, next, editable, onMatch, onText
 
 // ---------------------------------------------------------------- final
 
-export function FinalStage({ pub, snap, players, run, round, secret }: StageProps & { round: FinalPublic; secret: FinalSecret }) {
+export function FinalStage({ pub, snap, players, run, check, round, secret }: StageProps & { round: FinalPublic; secret: FinalSecret }) {
   const current = secret.current ? players[secret.current] : null;
   const currentReveal = round.reveals.at(-1);
   const judged = currentReveal ? currentReveal.correct !== null : true;
@@ -504,6 +509,11 @@ export function FinalStage({ pub, snap, players, run, round, secret }: StageProp
         {allDone && (
           <Button variant="primary" size="l" hotkey="Space" disabled={pub.paused} onClick={() => run({ t: 'round.end' })}>
             {pub.roundIndex === pub.rounds.length - 1 ? 'Finish the game' : 'Finish round'}
+          </Button>
+        )}
+        {round.stage !== 'wager' && (
+          <Button variant="ghost" onClick={() => check({ question: secret.question, answer: secret.answer, accept: secret.accept, given: currentReveal?.answer || undefined })}>
+            Check answer
           </Button>
         )}
       </div>

@@ -199,7 +199,7 @@ function SettingsPage() {
                 ? 'Enter the address only, starting with http:// or https://, with nothing after it.'
                 : origin
                   ? `The lobby will say “${origin.replace(/^https?:\/\//, '')}”.`
-                  : 'Left empty, the lobby shows the address the TV was opened with. That’s fine at home. Set it if players reach the server at a different address.'}
+                  : 'Left empty, the lobby shows the address the TV was opened with. Set it if players reach the server at a different one.'}
             </small>
           </label>
         </Group>
@@ -237,7 +237,7 @@ function SettingsPage() {
             label="Let players see the leaderboard"
             checked={draft.publicLeaderboard}
             onChange={(publicLeaderboard) => set({ publicLeaderboard })}
-            help="Adds a Leaderboard link to the join screen. Anyone who can open this server can then see players’ names, results and stats."
+            help="Adds a Leaderboard link to the join screen. Anyone who can reach this server can then see names, results and stats."
           />
         </Group>
 

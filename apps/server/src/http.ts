@@ -13,7 +13,9 @@ import multer from 'multer';
 import { z } from 'zod';
 import type { AdminAuth, Caller } from './auth';
 import { VERSION, type Config } from './config';
+import { lookUp } from './lookup';
 import { storeMedia } from './media';
+import type { PackFiles } from './packFiles';
 import type { Results } from './results';
 import type { Room } from './room';
 import type { Rooms } from './rooms';
@@ -68,8 +70,8 @@ function parse<T extends z.ZodType>(schema: T, value: unknown): z.infer<T> {
   throw new HttpError(400, 'invalid', `${where}${issue.message}`);
 }
 
-export function createHttp(deps: { config: Config; store: Store; rooms: Rooms; results: Results; auth: AdminAuth; settings: Settings; audit: Audit }) {
-  const { config, store, rooms, results, auth, settings, audit } = deps;
+export function createHttp(deps: { config: Config; store: Store; rooms: Rooms; results: Results; auth: AdminAuth; settings: Settings; audit: Audit; packFiles: PackFiles }) {
+  const { config, store, rooms, results, auth, settings, audit, packFiles } = deps;
   const app = express();
   app.set('trust proxy', config.TRUST_PROXY);
   app.disable('x-powered-by');
@@ -209,11 +211,17 @@ export function createHttp(deps: { config: Config; store: Store; rooms: Rooms; r
     surveys: content.surveys.map((survey) => ({ ...survey, id: randomId(5) })),
   });
 
+  /** A pack loaded from a file is changed by changing the file; the editor may read it, export it and copy it. */
+  const editable = (id: string) => {
+    if (packFiles.has(id)) throw new HttpError(409, 'managed', 'This pack is loaded from the server’s files. Change the file and redeploy, or duplicate the pack to edit a copy.');
+  };
+
   api.get('/packs', admin, async (_req, res) => {
-    res.json((await store.listPacks()).map(summarizePack));
+    res.json((await store.listPacks()).map((p) => ({ ...summarizePack(p), managed: packFiles.has(p.id) })));
   });
   api.get('/packs/:id', admin, async (req, res) => {
-    res.json(await getPack(req));
+    const pack = await getPack(req);
+    res.json({ ...pack, managed: packFiles.has(pack.id) });
   });
   api.post('/packs', admin, async (req, res) => {
     const now = Date.now();
@@ -223,11 +231,13 @@ export function createHttp(deps: { config: Config; store: Store; rooms: Rooms; r
   });
   api.put('/packs/:id', admin, async (req, res) => {
     const existing = await getPack(req);
+    editable(existing.id);
     const pack: Pack = { ...parse(PackContentSchema, req.body), id: existing.id, createdAt: existing.createdAt, updatedAt: Date.now() };
     await store.savePack(pack);
     res.json(pack);
   });
   api.delete('/packs/:id', admin, async (req, res) => {
+    editable(String(req.params.id));
     if (!(await store.deletePack(String(req.params.id)))) notFound('That pack no longer exists');
     res.status(204).end();
   });
@@ -309,8 +319,24 @@ export function createHttp(deps: { config: Config; store: Store; rooms: Rooms; r
     res.json({ ok: true });
   });
   api.post('/games/:code/reroll', async (req, res) => {
-    await rooms.reroll(hostOnly(req), parse(z.object({ cat: z.number().int().min(0).max(7) }), req.body).cat);
+    const { cat, pick } = parse(z.object({ cat: z.number().int().min(0).max(7), pick: z.string().min(1).max(200).optional() }), req.body);
+    await rooms.reroll(hostOnly(req), cat, pick);
     res.json({ ok: true });
+  });
+  // A disputed answer, looked up for the host without leaving the console.
+  api.get('/games/:code/lookup', async (req, res) => {
+    hostOnly(req);
+    const term = parse(z.string().trim().min(1).max(200), req.query.q);
+    try {
+      res.json({ result: await lookUp(term) });
+    } catch (err) {
+      log.warn('answer lookup failed', { err });
+      throw new HttpError(502, 'lookup', 'Couldn’t reach Wikipedia');
+    }
+  });
+  // What the host can swap in by name, rather than rerolling until it turns up.
+  api.get('/games/:code/categories', async (req, res) => {
+    res.json(await rooms.spare(hostOnly(req)));
   });
   api.delete('/games/:code', async (req, res) => {
     await rooms.remove(hostOnly(req).code);

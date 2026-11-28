@@ -1,6 +1,6 @@
 /** Typed wrapper around the HTTP API. */
 import type {
-  AppSettings, AuditEntry, ClaimStatus, CreateGameRequest, CreateGameResponse, GameInfo, GameResult, GameRules, JoinRequest,
+  AnswerLookup, AppSettings, AuditEntry, ClaimStatus, CreateGameRequest, CreateGameResponse, GameInfo, GameResult, GameRules, JoinRequest,
   JoinResponse, LeaderboardView, Media, Pack, PackContent, PackFile, PackSummary, Preset, ServerInfo, SettingsView,
 } from '@buzzoff/shared';
 import { storage } from './storage';
@@ -56,7 +56,8 @@ export const api = {
   audit: () => request<AuditEntry[]>('GET', '/audit'),
 
   packs: () => request<PackSummary[]>('GET', '/packs'),
-  pack: (id: string) => request<Pack>('GET', `/packs/${id}`),
+  /** `managed` marks a pack loaded from a file on the server: it can be read, exported and copied, not saved or deleted. */
+  pack: (id: string) => request<Pack & { managed?: boolean }>('GET', `/packs/${id}`),
   createPack: (content: PackContent) => request<Pack>('POST', '/packs', content),
   savePack: (id: string, content: PackContent) => request<Pack>('PUT', `/packs/${id}`, content),
   deletePack: (id: string) => request<void>('DELETE', `/packs/${id}`),
@@ -79,7 +80,11 @@ export const api = {
   claim: (code: string, id: string, secret: string) =>
     request<ClaimStatus>('GET', `/games/${code}/claims/${id}?secret=${encodeURIComponent(secret)}`),
   checkHost: (code: string) => request<{ ok: true }>('GET', `/games/${code}/host`, undefined, hostKey(code)),
-  reroll: (code: string, cat: number) => request<{ ok: true }>('POST', `/games/${code}/reroll`, { cat }, hostKey(code)),
+  /** Swap a category of the round being introduced: for the one picked, or without a pick for the freshest. */
+  reroll: (code: string, cat: number, pick?: string) => request<{ ok: true }>('POST', `/games/${code}/reroll`, { cat, pick }, hostKey(code)),
+  /** Look an answer up for the host. `result` is null when nothing matched. */
+  lookup: (code: string, term: string) => request<{ result: AnswerLookup | null }>('GET', `/games/${code}/lookup?q=${encodeURIComponent(term)}`, undefined, hostKey(code)),
+  spareCategories: (code: string) => request<{ id: string; title: string }[]>('GET', `/games/${code}/categories`, undefined, hostKey(code)),
   /** The next game in the same room, with everyone in it. Without a setup it is the same format and packs again. */
   rematch: (code: string, req?: CreateGameRequest) => request<{ ok: true }>('POST', `/games/${code}/rematch`, req, hostKey(code)),
   deleteGame: (code: string) => request<void>('DELETE', `/games/${code}`, undefined, hostKey(code)),

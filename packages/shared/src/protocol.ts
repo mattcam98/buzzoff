@@ -100,6 +100,13 @@ export interface GameInfo {
   joinable: boolean;
 }
 
+/** What looking an answer up found: an encyclopedia article's title, its opening lines and where to read the rest. */
+export interface AnswerLookup {
+  title: string;
+  extract: string;
+  url: string;
+}
+
 export interface ServerInfo {
   version: string;
   /** Whether hosting requires the admin password. */

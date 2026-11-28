@@ -15,6 +15,7 @@ import type { Connection, Snapshot } from '../lib/connection';
 import { useConnection } from '../lib/connection';
 import { fmtDelta, fmtGap, fmtMs, fmtPercent, fmtScore, ordinal, placings, playerMap } from '../lib/format';
 import { useGameEvents, useWakeLock } from '../lib/hooks';
+import { usePeek } from '../lib/peek';
 import { useFixedViewport } from '../lib/viewport';
 import { haptic, play, unlockAudio } from '../lib/sound';
 import { storage } from '../lib/storage';
@@ -304,9 +305,22 @@ function ProfileEditor({ conn, me, onClose }: { conn: Connection; me: PublicPlay
 
 // ---------------------------------------------------------------- trivia
 
+/** A category's description, shown over the screen for as long as its title is held. */
+function Blurb({ cat }: { cat: { title: string; blurb?: string } | null }) {
+  if (!cat?.blurb) return null;
+  return (
+    <div className="play__blurb" aria-hidden>
+      <strong>{cat.title}</strong>
+      {cat.blurb}
+    </div>
+  );
+}
+
 function TriviaPanel(ctx: Ctx & { round: TriviaPublic }) {
   const { conn, pub, snap, you, me, players, round } = ctx;
   const clue = round.clue;
+  // Holding a category's title shows its description; nothing is sent, so the game carries on underneath.
+  const { peek, holdable } = usePeek();
 
   if (round.stage === 'roll' && round.roll) return <RollPanel {...ctx} roll={round.roll} />;
   if (!clue) {
@@ -334,7 +348,13 @@ function TriviaPanel(ctx: Ctx & { round: TriviaPublic }) {
         >
           {round.board.map((cat, c) => (
             <div key={c} className="play__col">
-              <span>{cat.title}</span>
+              {cat.blurb ? (
+                <span {...holdable(c)} aria-description={cat.blurb}>
+                  {cat.title}
+                </span>
+              ) : (
+                <span>{cat.title}</span>
+              )}
               {cat.clues.map((cl, k) => (
                 <b key={k} className="bz-num" role="img" data-used={cl.used || undefined} aria-label={cl.used ? `${cat.title}, ${cl.value}: played` : `${cat.title} for ${cl.value}`}>
                   {cl.value}
@@ -342,12 +362,15 @@ function TriviaPanel(ctx: Ctx & { round: TriviaPublic }) {
               ))}
             </div>
           ))}
+          <Blurb cat={peek === null ? null : (round.board[peek] ?? null)} />
         </div>
+        {round.board.some((cat) => cat.blurb) && <p className="play__hint">Hold a category to read what it’s about.</p>}
       </section>
     );
   }
 
   const answerer = clue.answererId ? players[clue.answererId] : null;
+  const category = round.board[clue.cat] ?? null;
   const wagerer = clue.wager ? players[clue.wager.playerId] : null;
   const mine = me ? clue.judgments.filter((j) => j.playerId === me.id).at(-1) : undefined;
 
@@ -366,9 +389,16 @@ function TriviaPanel(ctx: Ctx & { round: TriviaPublic }) {
     <div className="play__stage" data-stage={clue.stage}>
       <section className="play__clue">
         <header>
-          <span>{clue.category}</span>
+          {category?.blurb ? (
+            <span {...holdable(clue.cat)} aria-description={category.blurb}>
+              {clue.category}
+            </span>
+          ) : (
+            <span>{clue.category}</span>
+          )}
           <b className="bz-num">{clue.isWager ? `Wager ${fmtScore(clue.wager?.amount ?? 0)}` : fmtScore(clue.value)}</b>
         </header>
+        <Blurb cat={peek === clue.cat ? category : null} />
         {clue.media?.kind === 'image' && <MediaView media={clue.media} className="play__media" />}
         {clue.media && clue.media.kind !== 'image' && <span className="bz-pill bz-pill--cyan">{clue.media.kind === 'audio' ? '🎧 Listen' : '🎬 Watch'} on the big screen</span>}
         {clue.question === null ? (
@@ -663,7 +693,7 @@ function FastMoneyPanel(ctx: Ctx & { round: FastMoneyPublic }) {
     return (
       <>
         <Panel eyebrow={round.title} title={round.stage === 'answering' ? `${names || 'Contestants'} ${active.length > 1 ? 'are' : 'is'} answering` : `${names || 'Next contestant'}, get ready`}>
-          {mine?.when === 'before' && <p>You’re up after this. No peeking at their answers!</p>}
+          {mine?.when === 'before' && <p>You’re up next. No peeking!</p>}
           <TimerBar timer={round.timer} clockOffset={snap.clockOffset} pausedAt={pub.pausedAt} />
         </Panel>
         {!mine && <MiniBoard pub={pub} me={me} />}
@@ -976,7 +1006,7 @@ function FinishedPanel({ pub, me }: Ctx) {
         )}
       </Panel>
       <MiniBoard pub={pub} me={me} />
-      <p className="play__hint play__extra">Stay on this page. If the host starts another game, you’re already in.</p>
+      <p className="play__hint play__extra">Stay here. If the host starts another game, you’re already in.</p>
     </>
   );
 }

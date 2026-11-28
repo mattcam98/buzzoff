@@ -109,6 +109,22 @@ describe('round flow', () => {
     expect(buildResult(s.state, 'r').players[0]).toMatchObject({ name: 'bob', champion: true, score: 2000 });
   });
 
+  it('keeps how each question went in the result', () => {
+    const s = new Sim().start();
+    s.open(0, 0);
+    s.buzz('ann');
+    s.host({ t: 'judge', correct: false });
+    s.buzz('bob');
+    s.host({ t: 'judge', correct: true }).host({ t: 'clue.continue' });
+    s.open(1, 0).host({ t: 'clue.reveal' }).host({ t: 'clue.continue' }).host({ t: 'game.end' });
+    expect(buildResult(s.state, 'r').questions).toMatchObject([
+      { category: 'Category 0', right: ['bob'], wrong: 1 },
+      { category: 'Category 1', right: [], wrong: 0 },
+    ]);
+    // A game with nothing asked says nothing about questions.
+    expect(buildResult(new Sim().start().host({ t: 'game.end' }).state, 'r')).not.toHaveProperty('questions');
+  });
+
   it('crowns the leading team when teams are on', () => {
     const s = new Sim({ rules: { teams: { enabled: true, names: ['Red', 'Blue'] } }, players: ['a1', 'b1', 'a2', 'b2'] }).start();
     s.host({ t: 'score.set', id: 'b1', score: 500 }).host({ t: 'score.set', id: 'a1', score: 300 }).host({ t: 'score.set', id: 'a2', score: 300 });
@@ -462,6 +478,18 @@ describe('assembling rounds', () => {
     expect(reroll(played)).toBe('cat3');
     // Every other category has now been turned down: they come round again sooner than leave the host stuck.
     expect(['cat0', 'cat2', 'cat4']).toContain(reroll(played));
+
+    // The host can name the one they want, turned down earlier or not; one already in the game cannot be named.
+    const env = { now: s.now, rand: s.rand, rtt: () => null };
+    const pick = (id: string) => applySystem(s.state, { t: 'reroll', cat: 0, categories: pool, pick: id }, env).state;
+    const onBoard = s.state.rounds[0].mode === 'trivia' ? s.state.rounds[0].board[0].id! : '';
+    const other = ['cat0', 'cat2', 'cat3', 'cat4'].find((id) => id !== onBoard)!;
+    s.state = pick(other);
+    expect(s.state.rounds[0].mode === 'trivia' && s.state.rounds[0].board[0].id).toBe(other);
+    expect(() => pick('cat1')).toThrow(/already in this game/);
+    // What was turned down rests like what was played, so the next game is not dealt the same rejects first.
+    expect(playedContent(s.state)).toEqual(expect.arrayContaining(s.state.passed!));
+    expect(s.state.passed!.length).toBeGreaterThan(3);
   });
 });
 

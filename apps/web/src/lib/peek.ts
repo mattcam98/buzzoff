@@ -12,9 +12,9 @@ export function usePeek() {
     'data-peek': peek === i ? 'open' : '',
     tabIndex: 0,
     onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      setPeek(i);
       // Captured, so letting go anywhere closes it.
       e.currentTarget.setPointerCapture(e.pointerId);
-      setPeek(i);
     },
     onPointerUp: close,
     onPointerCancel: close,

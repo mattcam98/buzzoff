@@ -66,12 +66,15 @@ function Editor({ id }: { id: string }) {
   const [focus, setFocus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  /** Loaded from a file on the server: it is shown here but is not this page's to change. */
+  const [managed, setManaged] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     api.pack(id).then(
-      ({ id: _id, createdAt: _c, updatedAt: _u, ...content }) => {
+      ({ id: _id, createdAt: _c, updatedAt: _u, managed: fromFile, ...content }) => {
         if (cancelled) return;
+        setManaged(!!fromFile);
         setDraft(content);
         setSaved(JSON.stringify(content));
         setOpen(content.categories.length === 1 ? content.categories[0].id : null);
@@ -88,7 +91,8 @@ function Editor({ id }: { id: string }) {
   }, [id, fail]);
 
   // A big pack is half a megabyte of JSON: compare it when it changes, not on every render.
-  const dirty = useMemo(() => !!draft && JSON.stringify(draft) !== saved, [draft, saved]);
+  // shortcut: a file-managed pack's fields can still be typed in, the changes just go nowhere; lock the fields if that confuses anyone.
+  const dirty = useMemo(() => !managed && !!draft && JSON.stringify(draft) !== saved, [managed, draft, saved]);
 
   const save = useCallback(async () => {
     if (!draft || saving) return;
@@ -176,12 +180,18 @@ function Editor({ id }: { id: string }) {
         <Link href="/host/packs" className="mg-link">
           ← Packs
         </Link>
-        <span className={cx('bz-pill', dirty ? 'bz-pill--buzz' : 'bz-pill--good')} aria-live="polite">
-          {dirty ? 'Unsaved changes' : 'All changes saved'}
-        </span>
-        <Button variant="primary" disabled={!dirty || saving} onClick={() => void save()} hotkey={SAVE_KEY}>
-          {saving ? 'Saving…' : 'Save'}
-        </Button>
+        {managed ? (
+          <span className="bz-pill">Read only</span>
+        ) : (
+          <>
+            <span className={cx('bz-pill', dirty ? 'bz-pill--buzz' : 'bz-pill--good')} aria-live="polite">
+              {dirty ? 'Unsaved changes' : 'All changes saved'}
+            </span>
+            <Button variant="primary" disabled={!dirty || saving} onClick={() => void save()} hotkey={SAVE_KEY}>
+              {saving ? 'Saving…' : 'Save'}
+            </Button>
+          </>
+        )}
         {error && (
           <p className="mg-error mg-savebar__error" role="alert">
             {error}
@@ -189,6 +199,12 @@ function Editor({ id }: { id: string }) {
         )}
       </div>
 
+      {managed && (
+        <p className="mg-note" role="note">
+          <strong>This pack is loaded from the server’s files.</strong> Changes made here aren’t saved: edit the file and redeploy, or duplicate the pack from the Packs page to
+          work on a copy.
+        </p>
+      )}
       <section className="bz-card mg-meta">
         <label className="bz-field mg-meta__title">
           <span>Pack title</span>

@@ -153,12 +153,14 @@ function Library() {
                   <span className="mg-chip">{plural(pack.surveyCount, 'survey')}</span>
                 </span>
                 <small>
-                  {pack.author ? `By ${pack.author} · ` : ''}edited {fmtDay(pack.updatedAt)}
+                  {pack.author ? `By ${pack.author} · ` : ''}
+                  {pack.managed ? 'from the server’s files · updated ' : 'edited '}
+                  {fmtDay(pack.updatedAt)}
                 </small>
               </Link>
               <div className="mg-pack__actions">
                 <Link href={`/host/packs/${pack.id}`} className="bz-btn bz-btn--s">
-                  Edit
+                  {pack.managed ? 'View' : 'Edit'}
                 </Link>
                 <Button size="s" variant="ghost" disabled={busy} onClick={() => void run(async () => download(fileName(pack.title), await api.exportPack(pack.id)))}>
                   Export
@@ -166,9 +168,11 @@ function Library() {
                 <Button size="s" variant="ghost" disabled={busy} onClick={() => void duplicate(pack)}>
                   Duplicate
                 </Button>
-                <Button size="s" variant="ghost" icon disabled={busy} aria-label={`Delete ${pack.title}`} title="Delete" onClick={() => remove(pack)}>
-                  ✕
-                </Button>
+                {!pack.managed && (
+                  <Button size="s" variant="ghost" icon disabled={busy} aria-label={`Delete ${pack.title}`} title="Delete" onClick={() => remove(pack)}>
+                    ✕
+                  </Button>
+                )}
               </div>
             </li>
           ))}

@@ -9,6 +9,8 @@ const EnvSchema = z.object({
   DATABASE_URL: optional,
   MEDIA_DIR: z.string().default('./data/media'),
   WEB_DIR: z.string().default(path.join(import.meta.dirname, '../../web/dist')),
+  /** A folder of `*.buzzoff.json` pack files to load at startup (see packFiles.ts). The image sets it; without it none are loaded. */
+  PACKS_DIR: optional,
   /** Number of reverse proxies in front of the app (e.g. 2 for Cloudflare plus Nginx Proxy Manager). Used to find the real client address. */
   TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(1),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),

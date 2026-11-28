@@ -58,7 +58,7 @@ function Setup() {
     return code.length === ROOM_CODE_LENGTH && storage.hostKey(code) ? code : null;
   });
   const arrivedFor = useRef(rematch).current;
-  /** A room of this browser's whose game is over and whose players are still in it. */
+  /** A room of this browser's with players in it and no game on: one that is over, or already back in its lobby for the next. */
   const [waiting, setWaiting] = useState<GameInfo | null>(null);
 
   const [presets, setPresets] = useState<Preset[] | null>(null);
@@ -108,7 +108,7 @@ function Setup() {
     let cancelled = false;
     // Newest first, as the browser lists them.
     void Promise.all(storage.hostedGames().map((game) => api.game(game.code).catch(() => null))).then((rooms) => {
-      if (!cancelled) setWaiting(rooms.find((room) => room?.phase === 'finished' && room.playerCount > 0) ?? null);
+      if (!cancelled) setWaiting(rooms.find((room) => (room?.phase === 'finished' || room?.phase === 'lobby') && room.playerCount > 0) ?? null);
     });
     return () => {
       cancelled = true;
@@ -233,7 +233,7 @@ function Setup() {
       <PageHead
         eyebrow={rematch ? `Room ${rematch}` : 'Host'}
         title={rematch ? 'Next game' : 'New game'}
-        lead={rematch ? 'Same room, same players: nobody has to join again. Scores go back to zero.' : 'Pick a format and some questions. You can start in two clicks.'}
+        lead={rematch ? 'Same room, same players. Scores go back to zero.' : 'Pick a format and some questions. You can start in two clicks.'}
       >
         {rematch && (
           <Button variant="ghost" size="s" onClick={() => setRematch(null)}>
@@ -248,7 +248,7 @@ function Setup() {
             <strong>
               {plural(waiting.playerCount, 'player')} {waiting.playerCount === 1 ? 'is' : 'are'} still in room {waiting.code}.
             </strong>{' '}
-            Keep them for this game and nobody has to scan or join again. A new room gets a new code that everyone joins from scratch.
+            Keep them and nobody has to join again. A new room means a new code for everyone.
           </p>
           <Button variant="primary" size="s" onClick={() => setRematch(waiting.code)}>
             Keep these players

@@ -34,6 +34,7 @@ export interface Snapshot {
 
 const TIMEOUT_MS = 5000;
 const RETRY_REFUSED_MS = 2000;
+const WAKE_CHECK_MS = 2000;
 const timedOut: Ack<never> = { ok: false, error: { code: 'timeout', message: 'No reply from the server. Check your connection.' } };
 const offline: Ack<never> = { ok: false, error: { code: 'offline', message: 'Not connected. Try again in a moment.' } };
 
@@ -94,7 +95,23 @@ export class Connection {
   open() {
     this.socket.connect();
     this.syncTimer = window.setInterval(() => this.syncClock(), 20_000);
+    document.addEventListener('visibilitychange', this.checkLink);
   }
+
+  /**
+   * A phone that was locked or switched away from can come back holding a socket that is dead
+   * without knowing it; the heartbeat takes many seconds to notice, and a buzz sent meanwhile
+   * goes nowhere. So on coming back the link is tried at once, and replaced if nothing answers.
+   */
+  private checkLink = () => {
+    if (document.visibilityState !== 'visible' || !this.socket.connected) return;
+    const tried = this.socket.id;
+    this.socket.timeout(WAKE_CHECK_MS).emit('time', (err) => {
+      if (!err || !this.socket.connected || this.socket.id !== tried) return;
+      this.socket.disconnect();
+      this.socket.connect();
+    });
+  };
 
   private set(patch: Partial<Snapshot>) {
     this.snapshot = { ...this.snapshot, ...patch };
@@ -162,6 +179,7 @@ export class Connection {
   }
 
   close() {
+    document.removeEventListener('visibilitychange', this.checkLink);
     window.clearInterval(this.syncTimer);
     window.clearTimeout(this.retryTimer);
     this.socket.disconnect();

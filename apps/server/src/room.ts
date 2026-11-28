@@ -295,10 +295,10 @@ export class Room {
   }
 
   /** Change one category of the round being introduced. It can be undone like any other step. */
-  reroll(cat: number, categories: Category[], played: Played) {
+  reroll(cat: number, categories: Category[], played: Played, pick?: string) {
     const before = this.state;
     const at = clock();
-    const out = applySystem(before, { t: 'reroll', cat, categories, played }, this.env(at));
+    const out = applySystem(before, { t: 'reroll', cat, categories, played, pick }, this.env(at));
     this.history.push({ state: before, at, label: 'category change' });
     if (this.history.length > HISTORY_LIMIT) this.history.shift();
     this.commit(out);

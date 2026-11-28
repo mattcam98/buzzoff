@@ -87,8 +87,9 @@ the proxy must pass `Upgrade` requests through.
 4. **Introduce the round.** The TV shows the round's title card and its
    categories. On the console, hold a category's title to read its
    description, and press **Reroll** beside one the room does not fancy: it is
-   swapped for another from the pack at random and the rest stay put. Undo
-   takes a swap back. Space begins the round.
+   swapped for another from the pack at random and the rest stay put. **Or
+   choose from the list** swaps it for one you name instead. Undo takes a swap
+   back. Space begins the round.
 5. **Roll for the first pick.** When the first board begins, every phone shows
    a die. Players tap to roll, the dice land on their phones and on the TV, and
    the highest roll gets the board; tied players roll again on their own. The
@@ -97,12 +98,18 @@ the proxy must pass `Upgrade` requests through.
 6. **Players call the question, you select it.** Whoever has the board says a
    category and a value out loud ("Movies for 300") and you click it on the
    console. Phones show the board and whose pick it is, but only the host can
-   put a question in play. A correct answer takes the board. Buzzers open the
+   put a question in play. A player can hold a category on their phone, on the
+   board or while a question is up, to read its description; nothing is sent,
+   so the game carries on. A correct answer takes the board. Buzzers open the
    moment you select it, with a 30-second question timer; **+10 s** and
    **Stop clock** are next to it if you need longer. When someone buzzes in,
    the question disappears from the TV and every phone while you judge the
    answer (you still see it, with the answer). If they are wrong it comes
    back for everyone else, with the timer carrying on where it stopped.
+   If an answer is disputed, **Check answer** looks it up without leaving the
+   console: it shows what Wikipedia says about the answer on the card, or any
+   answer you type in, with a link to search the web for the question. (The
+   server asks Wikipedia, so it needs to be able to reach the internet.)
 7. **Run the show from the keyboard.** The next step is always on the space
    bar: start, begin round, back to the board. It is never anything else, so
    pressing it out of habit cannot repeat whatever you last clicked. `C` and
@@ -129,7 +136,8 @@ when each category, question and survey was last played, in any room, and deals 
 new game (or a reroll) what has never been played first, then what has rested
 longest. A category that holds several questions at the same value is dealt one of
 them, the one that has rested longest, so the same category comes back with
-different questions. What you hand-pick is dealt whatever its history.
+different questions. A category you swap out waits its turn like one that was
+played. What you hand-pick is dealt whatever its history.
 
 Things that go wrong at a party, and what to do:
 
@@ -266,8 +274,18 @@ four 100s, four 200s and so on, and the category plays four games before a
 question repeats. A pack holds up to 400 categories and 400 surveys. (A pack file
 and the code call a trivia question a `clue`; on screen it is always a question.)
 
+**Packs kept as files.** Every `*.buzzoff.json` in the `packs/` folder is part
+of the Docker image, and the server loads each one when it starts, under an id
+taken from the file's name. It is written to the database again only when the
+file has changed, so to change what is played you edit the file and run
+`docker compose up -d --build`. Such a pack is the file's, not the editor's:
+the Packs page shows it, exports it and duplicates it, but will not save over
+it or delete it (duplicate it to work on a copy). Remove the file and the pack
+stays, as an ordinary editable one. Games already created keep the questions
+they were dealt. Outside Docker, set `PACKS_DIR` to the folder to get the same.
+
 `packs/buzzoff-the-lot.buzzoff.json` is every question BuzzOff has, in one
-pack to import from the Packs page: 110 categories, each with at least
+pack, loaded that way: 110 categories, each with at least
 twenty questions and four at every value, over 2,200 questions in all, and 71
 surveys. That is ten full shows before a category comes round again, about
 forty before a question does, and fourteen before a survey does.

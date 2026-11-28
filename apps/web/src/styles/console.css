@@ -447,6 +447,12 @@
 .hc-cats li .bz-btn {
   flex: none;
 }
+/* The list of categories to swap in gives way to the title beside it. */
+.hc-cats li .bz-select {
+  flex: 0 1 10.5em;
+  width: auto;
+  min-width: 0;
+}
 /* Just under the list, over the note there, so the titles stay in view and nothing moves while one is held. */
 .hc-cats .hc-board__blurb {
   top: calc(100% + 6px);
@@ -1009,4 +1015,56 @@
     width: 36px;
     height: 36px;
   }
+}
+
+/* ---------------------------------------------------------------- checking an answer */
+
+.hc-check {
+  display: grid;
+  gap: 12px;
+}
+.hc-check__q {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.hc-check__card {
+  font-size: 0.875rem;
+  color: var(--text-dim);
+}
+.hc-check__card strong {
+  color: var(--good);
+}
+.hc-check__form {
+  display: flex;
+  gap: 8px;
+}
+.hc-check__form .bz-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.hc-check__form .bz-btn {
+  flex: none;
+}
+/* Tall enough for a summary from the start, so the dialog does not jump when the answer arrives. */
+.hc-check__result {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 7.5em;
+  padding: 12px 14px;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--line);
+  background: rgb(0 0 0 / 0.2);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.hc-check__result strong {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+}
+.hc-check__result .bz-spinner {
+  justify-self: center;
+  align-self: center;
 }

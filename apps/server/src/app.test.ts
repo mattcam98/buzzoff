@@ -2,7 +2,8 @@
  * Integration tests: a real server on a real port, driven over HTTP and
  * WebSockets exactly as browsers drive it.
  */
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import {
@@ -725,8 +726,54 @@ describe('content and results', () => {
     await host.host({ t: 'undo' });
     await until(() => board()[1] === before[1], 'the old category back');
 
+    // Looking an answer up is the host's too, and needs something to look up.
+    expect((await h.api('GET', `/games/${code}/lookup?q=Paris`)).status).toBe(403);
+    expect((await h.api('GET', `/games/${code}/lookup?q=`, undefined, key)).status).toBe(400);
+
+    // The host can also name the category: the list offers only what is not already in the game.
+    expect((await h.api('GET', `/games/${code}/categories`)).status).toBe(403);
+    const spare = (await h.api<{ id: string; title: string }[]>('GET', `/games/${code}/categories`, undefined, key)).body;
+    expect(spare.length).toBeGreaterThan(0);
+    expect(spare.map((c) => c.title).filter((title) => before.includes(title))).toEqual([]);
+    expect((await h.api('POST', `/games/${code}/reroll`, { cat: 0, pick: spare[0].id }, key)).status).toBe(200);
+    await until(() => board()[0] === spare[0].title, 'the chosen category');
+    expect((await h.api('POST', `/games/${code}/reroll`, { cat: 1, pick: spare[0].id }, key)).status).toBe(422);
+
     await host.host({ t: 'round.begin' });
     expect((await h.api('POST', `/games/${code}/reroll`, { cat: 1 }, key)).status).toBe(409);
+  });
+
+  it('loads packs from files at startup, updates them when a file changes, and keeps the editor out of them', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'buzzoff-packs-'));
+    const file = (title: string) => JSON.stringify({ format: 'buzzoff.pack', version: 1, pack: { title, description: '', author: '', categories: [{ id: 'c1', title: 'One', clues: [{ id: 'q1', value: 100, question: 'Q?', answer: 'A', accept: [] }] }], surveys: [] } });
+    writeFileSync(path.join(dir, 'house-pack.buzzoff.json'), file('House Pack'));
+    writeFileSync(path.join(dir, 'broken.buzzoff.json'), '{ not json');
+    const store = new MemoryStore();
+    h = await new Harness().start(store, { PACKS_DIR: dir });
+    type Listed = PackSummary & { managed?: boolean };
+    const listed = async () => (await h.api<Listed[]>('GET', '/packs')).body;
+    const first = (await listed()).find((p) => p.id === 'house-pack')!;
+    // The file's name is the pack's id; the starter pack beside it is still the editor's. A file that cannot be read stops nothing.
+    expect(first).toMatchObject({ title: 'House Pack', managed: true });
+    expect((await listed()).filter((p) => !p.managed)).toHaveLength(1);
+    expect((await h.api('PUT', '/packs/house-pack', { title: 'Mine now', description: '', author: '', categories: [], surveys: [] })).status).toBe(409);
+    expect((await h.api('DELETE', '/packs/house-pack')).status).toBe(409);
+
+    // The same file again changes nothing; a changed file is the new pack, under the same id.
+    await h.stop();
+    h = await new Harness().start(store, { PACKS_DIR: dir });
+    expect((await listed()).find((p) => p.id === 'house-pack')!.updatedAt).toBe(first.updatedAt);
+    await h.stop();
+    writeFileSync(path.join(dir, 'house-pack.buzzoff.json'), file('House Pack, second edition'));
+    h = await new Harness().start(store, { PACKS_DIR: dir });
+    expect((await listed()).filter((p) => p.id === 'house-pack')).toMatchObject([{ title: 'House Pack, second edition', managed: true }]);
+
+    // Take the file away and the pack stays, as an ordinary one.
+    await h.stop();
+    rmSync(dir, { recursive: true });
+    h = await new Harness().start(store, {});
+    expect((await listed()).find((p) => p.id === 'house-pack')!.managed).toBe(false);
+    expect((await h.api('DELETE', '/packs/house-pack')).status).toBe(204);
   });
 
   it('records a finished game in the history and supports a rematch', async () => {

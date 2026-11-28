@@ -11,6 +11,7 @@ import type { AppServer } from './room';
 import { Rooms } from './rooms';
 import { auditTo, Settings } from './settings';
 import starterPack from './seed/starter-pack.json' with { type: 'json' };
+import { PackFiles } from './packFiles';
 import type { Store } from './store/types';
 import { clientAddress, Limiter, log, randomId } from './util';
 
@@ -32,6 +33,7 @@ async function seed(store: Store) {
 export async function createApp(config: Config, store: Store): Promise<App> {
   await store.init();
   await seed(store);
+  const packFiles = await PackFiles.sync(store, config.PACKS_DIR);
   // Sessions used to be tokens signed with this key; they are now random and stored hashed, so it has no use.
   await store.deleteSetting('server_secret');
   const audit = auditTo(store);
@@ -53,7 +55,7 @@ export async function createApp(config: Config, store: Store): Promise<App> {
   const rooms = new Rooms(io, store, results, settings, playLog);
   await rooms.restore();
   // Socket.IO answers its own path; everything else is the HTTP app's.
-  const http = createHttp({ config, store, rooms, results, auth, settings, audit });
+  const http = createHttp({ config, store, rooms, results, auth, settings, audit, packFiles });
   server.on('request', (req, res) => {
     if (!req.url?.startsWith('/socket.io/')) http(req, res);
   });

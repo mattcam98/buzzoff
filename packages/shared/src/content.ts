@@ -103,6 +103,8 @@ export interface PackSummary {
   clueCount: number;
   surveyCount: number;
   updatedAt: number;
+  /** Loaded from a file on the server, so it cannot be changed or deleted here. Set by the server in its replies. */
+  managed?: boolean;
 }
 
 export const summarizePack = (p: Pack): PackSummary => ({

@@ -15,7 +15,7 @@ RUN npm run build
 
 # ---- runtime: production dependencies and the two build outputs, nothing else
 FROM node:24-alpine
-ENV NODE_ENV=production PORT=3210 MEDIA_DIR=/data/media
+ENV NODE_ENV=production PORT=3210 MEDIA_DIR=/data/media PACKS_DIR=/app/packs
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
@@ -25,6 +25,8 @@ RUN npm ci --omit=dev --workspace @buzzoff/server && npm cache clean --force \
  && mkdir -p /data/media && chown -R node:node /data
 COPY --from=build /app/apps/server/dist apps/server/dist
 COPY --from=build /app/apps/web/dist apps/web/dist
+# Question packs kept as files: loaded into the database at startup, and again whenever one changes.
+COPY packs packs
 USER node
 VOLUME /data
 EXPOSE 3210

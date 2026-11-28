@@ -107,6 +107,12 @@ function draw<T extends { id: string }>(
   return chosen;
 }
 
+/** The categories a game could still swap in: nothing already dealt to any of its rounds, played or still to come, is dealt again. */
+export function spareCategories(g: GameState, categories: Category[]): Category[] {
+  const inUse = new Set(g.rounds.flatMap((r) => (r.mode === 'trivia' ? r.board.flatMap((c) => [c.id, c.title]) : r.mode === 'final' ? [r.categoryId, r.category] : [])));
+  return categories.filter((c) => !inUse.has(c.id) && !inUse.has(c.title));
+}
+
 /** One column of a board: a pack category cut down to the round's size and priced by its multiplier. */
 function boardCategory(cat: Category, def: TriviaRoundDef, played: Played, rand: () => number): BoardCategory {
   return {
@@ -178,7 +184,8 @@ export function createGame(o: { code: string; rules: GameRules; rounds: RoundSta
  * What a game has put in front of the room, as it is known in the record of what has been played:
  * a board category once one of its clues has been played, and each of those clues; the final's
  * category and question once it has been asked; and the surveys once Fast Money has begun. What was
- * dealt but never reached, or swapped out first, is still fresh.
+ * dealt but never reached is still fresh. A category the host swapped out rests like one that was
+ * played (its clues do not): left fresh, the ones a room turns down would be dealt first every game.
  */
 export function playedContent(g: GameState): string[] {
   const ids = g.rounds.flatMap((r) => {
@@ -195,7 +202,7 @@ export function playedContent(g: GameState): string[] {
     }
     return r.turns.length ? r.surveys.map((s) => s.id) : [];
   });
-  return [...new Set(ids.filter((id): id is string => !!id))];
+  return [...new Set([...ids, ...(g.passed ?? [])].filter((id): id is string => !!id))];
 }
 
 // ---------------------------------------------------------------- transitions
@@ -462,8 +469,8 @@ export type SystemAction =
   | { t: 'recover'; savedAt: number }
   /** Play again in the same room with the same players. */
   | { t: 'rematch'; rules: GameRules; rounds: RoundState[]; packTitles: string[]; packIds?: string[] }
-  /** Swap one category of the round being introduced for another from the game's packs: the freshest, given what has been played. */
-  | { t: 'reroll'; cat: number; categories: Category[]; played?: Played };
+  /** Swap one category of the round being introduced for another from the game's packs: the one picked, or the freshest, given what has been played. */
+  | { t: 'reroll'; cat: number; categories: Category[]; played?: Played; pick?: string };
 
 export function applySystem(state: GameState, action: SystemAction, env: Env): Outcome {
   return run(state, env, (g, ctx) => {
@@ -504,14 +511,14 @@ export function applySystem(state: GameState, action: SystemAction, env: Env): O
         if (g.phase !== 'round' || !round || round.stage !== 'intro' || round.mode === 'fastMoney') {
           fail('bad_stage', 'A category can only be changed while its round is being introduced');
         }
-        // Nothing already dealt to any round of this game, played or still to come, is dealt again.
-        const inUse = new Set(g.rounds.flatMap((r) => (r.mode === 'trivia' ? r.board.flatMap((c) => [c.id, c.title]) : r.mode === 'final' ? [r.categoryId, r.category] : [])));
-        const spare = action.categories.filter((c) => !inUse.has(c.id) && !inUse.has(c.title));
+        const spare = spareCategories(g, action.categories);
         if (!spare.length) fail('content', 'Every category in this game’s packs is already in play');
-        // One the host has already swapped out of this game does not come back while there is another to offer.
+        // One the host has already swapped out of this game does not come back while there is another to offer, unless asked for by name.
         const passed = (g.passed ??= []);
         const wanted = spare.filter((c) => !passed.includes(c.id));
-        const fresh = freshest(wanted.length ? wanted : spare, action.played ?? {}, ctx.rand)[0];
+        const fresh = action.pick
+          ? (spare.find((c) => c.id === action.pick) ?? fail('content', 'That category is already in this game, or no longer in its packs'))
+          : freshest(wanted.length ? wanted : spare, action.played ?? {}, ctx.rand)[0];
         if (round.mode === 'trivia') {
           const old = round.board[action.cat] ?? fail('no_category', 'That category is not on this board');
           if (old.id) passed.push(old.id);
