@@ -333,7 +333,7 @@
             "id": "ai-4d",
             "value": 400,
             "difficulty": 4,
-            "question": "Which Japanese art has a name that means \"tray planting\"?",
+            "question": "Which Japanese art has a name often translated as \"tray planting\"?",
             "answer": "Bonsai",
             "accept": []
           },
@@ -826,7 +826,7 @@
               "Peregrine"
             ],
             "answer": "The peregrine falcon",
-            "question": "Which bird of prey is the fastest animal on Earth, reaching more than 300 kilometres per hour in a hunting dive?",
+            "question": "Which bird of prey is the fastest animal on Earth, credited with hunting dives of more than 300 kilometres per hour?",
             "difficulty": 4
           },
           {
@@ -1210,7 +1210,7 @@
             "id": "before-and-after-4a",
             "value": 400,
             "difficulty": 4,
-            "question": "The cartoon about a man raised by apes + the 2021 Dwayne Johnson and Emily Blunt film.",
+            "question": "The cartoon about a vine-swinging hero who keeps crashing into trees + the 2021 Dwayne Johnson and Emily Blunt film.",
             "answer": "George of the Jungle Cruise",
             "accept": []
           },
@@ -1616,7 +1616,7 @@
             "question": "Which eight-letter word describes something that happens once every two years?",
             "answer": "BIENNIAL",
             "accept": [],
-            "notes": "Not \"biannual\", which is twice a year and has an extra letter."
+            "notes": "Not \"biannual\", which also has eight letters but normally means twice a year."
           },
           {
             "id": "pm-10-5",
@@ -1920,7 +1920,10 @@
             "difficulty": 3,
             "question": "Which TV text service showed news and football scores on numbered pages?",
             "answer": "Teletext",
-            "accept": []
+            "accept": [
+              "Ceefax",
+              "Oracle"
+            ]
           },
           {
             "id": "boomer-media-3c",
@@ -1955,9 +1958,11 @@
             "id": "boomer-media-4b",
             "value": 400,
             "difficulty": 4,
-            "question": "What does VHS stand for?",
-            "answer": "Video Home System",
-            "accept": []
+            "question": "Which Sega console, launched in Japan in 1998 with a built-in modem, was the last the company ever made?",
+            "answer": "Dreamcast",
+            "accept": [
+              "Sega Dreamcast"
+            ]
           },
           {
             "id": "boomer-media-4c",
@@ -1971,7 +1976,7 @@
             "id": "boomer-media-4d",
             "value": 400,
             "difficulty": 4,
-            "question": "Which music-focused social network, founded in 2003, was the world's biggest before Facebook?",
+            "question": "Which social network, launched in 2003 and famous for its band pages, was the world's biggest before Facebook?",
             "answer": "MySpace",
             "accept": []
           },
@@ -2012,7 +2017,7 @@
       {
         "id": "capital-punishment",
         "title": "Capital Punishment",
-        "blurb": "Capitals that are not the city most people guess.",
+        "blurb": "Capital cities, many of them not the obvious guess.",
         "clues": [
           {
             "id": "capital-punishment-1a",
@@ -2364,7 +2369,7 @@
             "id": "pw-08-x14",
             "value": 500,
             "difficulty": 5,
-            "question": "Which Russian chemist published the first periodic table in 1869?",
+            "question": "Which Russian chemist published his periodic table of the elements in 1869, leaving gaps for elements not yet discovered?",
             "answer": "Dmitri Mendeleev",
             "accept": [
               "Mendeleev"
@@ -3106,8 +3111,7 @@
             "question": "Which soft white powder was traditionally dusted on babies' bottoms?",
             "answer": "Talcum powder",
             "accept": [
-              "Talcum",
-              "Talc"
+              "Talcum"
             ]
           },
           {
@@ -3175,7 +3179,7 @@
             "question": "Which kind of bet combines several selections, all of which must win?",
             "answer": "An accumulator",
             "accept": [
-              "Acca"
+              "Accumulator bet"
             ]
           },
           {
@@ -3734,7 +3738,7 @@
             "id": "eek-5a",
             "value": 500,
             "difficulty": 5,
-            "question": "Which Native American nation, forced along the Trail of Tears, has its capital at Tahlequah, Oklahoma?",
+            "question": "Which Native American nation, forced along the Trail of Tears, is now headquartered at Tahlequah, Oklahoma?",
             "answer": "Cherokee",
             "accept": []
           },
@@ -3815,7 +3819,8 @@
             "difficulty": 2,
             "question": "Which element are bananas famously rich in?",
             "answer": "Potassium",
-            "accept": []
+            "accept": [],
+            "notes": "A reputation more than a fact: one banana gives about an eighth of what you need in a day."
           },
           {
             "id": "element-of-surprise-2c",
@@ -4105,7 +4110,7 @@
       },
       {
         "id": "establishing-some-borders",
-        "title": "Establishing Some Borders",
+        "title": "Border Control",
         "blurb": "Identify the country from its neighbours.",
         "clues": [
           {
@@ -4390,7 +4395,8 @@
             "notes": "\"Cerebrum\" is close but is the larger structure; the cortex is its outer layer. Host's call.",
             "value": 400,
             "accept": [
-              "Cortex"
+              "Cortex",
+              "Cerebrum"
             ],
             "answer": "The cerebral cortex",
             "question": "Which part of the brain handles higher-level processes such as reasoning, memory and sensory information?",
@@ -4467,11 +4473,11 @@
             "notes": "Trouble with it causes sciatica."
           }
         ],
-        "title": "Exploring Bodies"
+        "title": "Skin and Bones"
       },
       {
         "id": "famous-balds",
-        "title": "Famous Balds",
+        "title": "The Bald Truth",
         "blurb": "Famously hairless people and characters.",
         "clues": [
           {
@@ -4488,7 +4494,7 @@
             "id": "famous-balds-1b",
             "value": 100,
             "difficulty": 1,
-            "question": "Which former wrestler turned Hollywood star is known as \"The Rock\"?",
+            "question": "Which wrestler turned Hollywood star is known as \"The Rock\"?",
             "answer": "Dwayne Johnson",
             "accept": []
           },
@@ -4998,7 +5004,7 @@
       },
       {
         "id": "pm-04",
-        "blurb": "Things you ride or drive on three wheels or fewer.",
+        "blurb": "Things that roll on three wheels or fewer.",
         "clues": [
           {
             "id": "pm-04-1",
@@ -5071,7 +5077,7 @@
             "id": "pm-04-x06",
             "value": 200,
             "difficulty": 2,
-            "question": "Which American motorcycle maker has been building bikes in Milwaukee since 1903?",
+            "question": "Which American motorcycle maker was founded in Milwaukee in 1903 and still has its headquarters there?",
             "answer": "Harley-Davidson",
             "accept": [
               "Harley"
@@ -5194,7 +5200,7 @@
             ]
           }
         ],
-        "title": "Few-Wheeled Vehicles"
+        "title": "Third Wheel"
       },
       {
         "id": "cat-13",
@@ -5404,7 +5410,7 @@
             "id": "flag-on-the-play-1c",
             "value": 100,
             "difficulty": 1,
-            "question": "Red, white and blue crosses combined in the \"Union Jack\".",
+            "question": "Red and white crosses layered on a blue background, known as the \"Union Jack\".",
             "answer": "United Kingdom",
             "accept": [
               "UK",
@@ -5547,9 +5553,10 @@
             "id": "flag-on-the-play-5d",
             "value": 500,
             "difficulty": 5,
-            "question": "The only national flag with different designs on its front and back.",
+            "question": "The only national flag with a different emblem on each side.",
             "answer": "Paraguay",
-            "accept": []
+            "accept": [],
+            "notes": "The coat of arms on the front, the treasury seal on the back. Moldova and Saudi Arabia have flags whose two sides differ slightly, but not in emblem."
           }
         ]
       },
@@ -5571,7 +5578,7 @@
             "id": "cat-07-x01",
             "value": 100,
             "difficulty": 1,
-            "question": "Which Japanese dish pairs vinegared rice with raw fish?",
+            "question": "Which Japanese dish is built on vinegared rice, often topped with raw fish?",
             "answer": "Sushi",
             "accept": []
           },
@@ -5689,9 +5696,10 @@
             "id": "cat-07-x11",
             "value": 400,
             "difficulty": 4,
-            "question": "Which small salty fish goes into a traditional Caesar dressing?",
+            "question": "Which small salty fish goes into most Caesar dressings today?",
             "answer": "Anchovies",
-            "accept": []
+            "accept": [],
+            "notes": "The original 1920s recipe is said to have used Worcestershire sauce instead."
           },
           {
             "id": "cat-07-x12",
@@ -5713,7 +5721,7 @@
             "id": "cat-07-x13",
             "value": 500,
             "difficulty": 5,
-            "question": "Which French chef set down the five \"mother sauces\" of classical cooking?",
+            "question": "Which French chef is usually credited with the five \"mother sauces\" of classical cooking?",
             "answer": "Auguste Escoffier",
             "accept": [
               "Escoffier"
@@ -5743,7 +5751,7 @@
       },
       {
         "id": "pm-11",
-        "blurb": "The European game.",
+        "blurb": "The beautiful game: clubs, players and tournaments.",
         "clues": [
           {
             "id": "pm-11-1",
@@ -6073,7 +6081,8 @@
             "difficulty": 4,
             "question": "Which system of government did Winston Churchill call the worst, except for all the others that have been tried?",
             "answer": "Democracy",
-            "accept": []
+            "accept": [],
+            "notes": "Churchill said it in the Commons in 1947, introducing it with \"it has been said\"."
           },
           {
             "id": "four-syllable-words-5a",
@@ -6448,7 +6457,7 @@
             "id": "gates-5d",
             "value": 500,
             "difficulty": 5,
-            "question": "Which type of warship is smaller than a destroyer?",
+            "question": "Which type of warship, smaller than a destroyer, shares its name with the fast sailing ships of Nelson's navy?",
             "answer": "Frigate",
             "accept": []
           }
@@ -6456,7 +6465,7 @@
       },
       {
         "id": "genes-royals",
-        "title": "Genes & Royals",
+        "title": "Blue Blood",
         "blurb": "Genetics, dynasties and royal family trees.",
         "clues": [
           {
@@ -6619,7 +6628,7 @@
             "id": "genes-royals-5b",
             "value": 500,
             "difficulty": 5,
-            "question": "Which Egyptian pharaoh's parents were shown by DNA testing to be brother and sister?",
+            "question": "Which Egyptian pharaoh's parents were, according to a 2010 DNA study, brother and sister?",
             "answer": "Tutankhamun",
             "accept": [
               "King Tut"
@@ -7154,23 +7163,28 @@
             "id": "goat-groups-4a",
             "value": 400,
             "difficulty": 4,
-            "question": "Which Italian island was the first \"Blue Zone\", famous for its large number of centenarians?",
-            "answer": "Sardinia",
-            "accept": []
+            "question": "Which band of heroes sailed with Jason in search of the Golden Fleece?",
+            "answer": "The Argonauts",
+            "accept": [
+              "Argonauts"
+            ]
           },
           {
             "id": "goat-groups-4b",
             "value": 400,
             "difficulty": 4,
-            "question": "Which biblical king was said to have 700 wives?",
-            "answer": "Solomon",
-            "accept": []
+            "question": "Which elite unit served as the personal bodyguard of the Roman emperors?",
+            "answer": "The Praetorian Guard",
+            "accept": [
+              "Praetorians",
+              "Praetorian Guards"
+            ]
           },
           {
             "id": "goat-groups-4c",
             "value": 400,
             "difficulty": 4,
-            "question": "Which order of crusading knights was founded in 1119 and dissolved in 1312?",
+            "question": "Which order of crusading knights was founded around 1119 and dissolved in 1312?",
             "answer": "Knights Templar",
             "accept": [
               "Templars"
@@ -7454,7 +7468,7 @@
             "id": "pw-03-x02",
             "value": 100,
             "difficulty": 1,
-            "question": "Which loud style of rock music was pioneered by Black Sabbath and Iron Maiden?",
+            "question": "Which loud style of rock music was made famous by Black Sabbath and Iron Maiden?",
             "answer": "Heavy metal",
             "accept": [
               "Metal"
@@ -7840,7 +7854,7 @@
             "id": "greek-gods-2b",
             "value": 200,
             "difficulty": 2,
-            "question": "Which goddess of wisdom gave her name to the Greek capital?",
+            "question": "Which goddess of wisdom shares her name with the Greek capital, whose patron she was?",
             "answer": "Athena",
             "accept": []
           },
@@ -7931,7 +7945,10 @@
             "difficulty": 5,
             "question": "Which Titan, the father of Zeus, swallowed his own children?",
             "answer": "Cronus",
-            "accept": []
+            "accept": [
+              "Kronos",
+              "Cronos"
+            ]
           },
           {
             "id": "greek-gods-5b",
@@ -8521,12 +8538,12 @@
             "id": "pm-09-x15",
             "value": 500,
             "difficulty": 5,
-            "question": "Which Austrian logician's theorems of 1931 showed that some true statements in mathematics can never be proved?",
+            "question": "Which theorems of 1931, the work of the Austrian logician Kurt Gödel, showed that some true statements in mathematics can never be proved?",
             "answer": "Gödel's incompleteness theorems",
             "accept": [
-              "Kurt Gödel",
-              "Gödel",
-              "Incompleteness theorems"
+              "Incompleteness theorems",
+              "The incompleteness theorem",
+              "Incompleteness"
             ]
           }
         ],
@@ -8859,7 +8876,8 @@
             "difficulty": 5,
             "question": "On which date in 1969 did Apollo 11 land on the Moon?",
             "answer": "20 July",
-            "accept": []
+            "accept": [],
+            "notes": "The landing was on 20 July. Armstrong's first step came a few hours later: still 20 July in America, 21 July in Europe."
           },
           {
             "id": "it-s-a-date-5c",
@@ -8881,7 +8899,7 @@
       },
       {
         "id": "juicers",
-        "title": "Juicers",
+        "title": "Liquid Lunch",
         "blurb": "Juices, cocktails and other drinks.",
         "clues": [
           {
@@ -8896,7 +8914,7 @@
             "id": "juicers-1b",
             "value": 100,
             "difficulty": 1,
-            "question": "Which red fruit is the main ingredient of ketchup?",
+            "question": "Which red fruit is juiced to make a Bloody Mary?",
             "answer": "Tomato",
             "accept": []
           },
@@ -9044,7 +9062,9 @@
             "difficulty": 5,
             "question": "Which Scandinavian spirit is flavoured with caraway or dill?",
             "answer": "Akvavit",
-            "accept": []
+            "accept": [
+              "Aquavit"
+            ]
           }
         ]
       },
@@ -9203,7 +9223,9 @@
             "difficulty": 5,
             "question": "Which Indonesian volcano erupted catastrophically in 1883?",
             "answer": "Krakatoa",
-            "accept": []
+            "accept": [
+              "Krakatau"
+            ]
           },
           {
             "id": "k2-5d",
@@ -9217,7 +9239,7 @@
       },
       {
         "id": "pw-02",
-        "blurb": "A mixed bag for anyone who has ever been called one.",
+        "blurb": "Sci-fi, games, maths and computing.",
         "clues": [
           {
             "id": "pw-02-x01",
@@ -9256,9 +9278,13 @@
           {
             "id": "pw-02-2",
             "value": 200,
-            "accept": [],
-            "answer": "Supreme",
-            "question": "Which streetwear brand is famous for its red rectangular box logo?",
+            "accept": [
+              "Lightsaber",
+              "Light sabre",
+              "Lightsabre"
+            ],
+            "answer": "A lightsaber",
+            "question": "In \"Star Wars\", which glowing sword is the weapon of a Jedi?",
             "difficulty": 2
           },
           {
@@ -9403,7 +9429,7 @@
             "accept": []
           }
         ],
-        "title": "L Nerd"
+        "title": "Nerd Alert"
       },
       {
         "id": "cat-02",
@@ -9886,7 +9912,9 @@
             "difficulty": 4,
             "question": "Which large, low-pitched woodwind instrument is played with a double reed?",
             "answer": "Bassoon",
-            "accept": []
+            "accept": [
+              "Contrabassoon"
+            ]
           },
           {
             "id": "licence-to-double-o-4c",
@@ -9900,7 +9928,7 @@
             "id": "licence-to-double-o-4d",
             "value": 400,
             "difficulty": 4,
-            "question": "Which large monkey has a dog-like snout and a colourful bottom?",
+            "question": "Which large African monkey, with a dog-like snout, lives in big troops on the savannah?",
             "answer": "Baboon",
             "accept": []
           },
@@ -10828,7 +10856,7 @@
       {
         "id": "mobile-app-classics",
         "title": "Mobile App Classics",
-        "blurb": "Games everyone has had on their phone.",
+        "blurb": "Games everyone has had on their phone, and the studios that made them.",
         "clues": [
           {
             "id": "mobile-app-classics-1a",
@@ -10902,7 +10930,7 @@
             "id": "mobile-app-classics-3a",
             "value": 300,
             "difficulty": 3,
-            "question": "In which game does a four-legged alien bounce up platforms on graph paper?",
+            "question": "In which game does a four-legged creature bounce up platforms on graph paper?",
             "answer": "Doodle Jump",
             "accept": []
           },
@@ -11174,8 +11202,8 @@
       },
       {
         "id": "murder-most-fowl",
-        "title": "Murder Most Fowl",
-        "blurb": "Collective nouns for animals.",
+        "title": "Herd Mentality",
+        "blurb": "Collective nouns: name the group of animals.",
         "clues": [
           {
             "id": "murder-most-fowl-1a",
@@ -11911,7 +11939,7 @@
             "id": "nonna-knows-best-1d",
             "value": 100,
             "difficulty": 1,
-            "question": "Which white Greek cheese is crumbled over a Greek salad?",
+            "question": "Which white Greek cheese tops a Greek salad?",
             "answer": "Feta",
             "accept": []
           },
@@ -12105,7 +12133,7 @@
             "id": "pm-06-x06",
             "value": 200,
             "difficulty": 2,
-            "question": "Which precious metal, rarer than gold, names a record that has sold a million copies?",
+            "question": "Which precious metal, mined in far smaller quantities than gold, names a record certified for a million sales in the United States?",
             "answer": "Platinum",
             "accept": []
           },
@@ -12131,7 +12159,7 @@
             "id": "pm-06-x07",
             "value": 300,
             "difficulty": 3,
-            "question": "Which strong, light metal, named after the giants of Greek myth, is used in aircraft and hip replacements?",
+            "question": "Which strong, light metal, named after the gods who ruled before Zeus, is used in aircraft and hip replacements?",
             "answer": "Titanium",
             "accept": []
           },
@@ -12370,7 +12398,7 @@
             "id": "odd-one-out-4c",
             "value": 400,
             "difficulty": 4,
-            "question": "Corsica, Sardinia, Sicily, Capri",
+            "question": "Corsica, Sicily, Capri, Elba",
             "answer": "Corsica (French, not Italian)",
             "accept": [
               "Corsica"
@@ -12390,7 +12418,7 @@
             "id": "odd-one-out-3a",
             "value": 500,
             "difficulty": 5,
-            "question": "Norway, Switzerland, Austria, United Kingdom",
+            "question": "Norway, Switzerland, Austria, Iceland",
             "answer": "Austria (the only EU member)",
             "accept": [
               "Austria"
@@ -12568,9 +12596,10 @@
             "id": "palindromes-5a",
             "value": 500,
             "difficulty": 5,
-            "question": "Which palindromic language is spoken mainly in the Indian state of Kerala?",
+            "question": "Which palindromic language is spoken mainly in the south Indian state long known as Kerala?",
             "answer": "Malayalam",
-            "accept": []
+            "accept": [],
+            "notes": "The state has officially been Keralam since 2026."
           },
           {
             "id": "palindromes-5b",
@@ -13155,8 +13184,8 @@
       },
       {
         "id": "pepper-paynes",
-        "title": "Pepper Paynes",
-        "blurb": "Peppers, spice and things named Pepper.",
+        "title": "Pass the Pepper",
+        "blurb": "Peppers, spice and things that are called, or sound like, Pepper.",
         "clues": [
           {
             "id": "pepper-paynes-1a",
@@ -13643,7 +13672,7 @@
             "id": "gn-02-x12",
             "value": 300,
             "difficulty": 3,
-            "question": "What did original PlayStation owners have to slot in above the controller port to save their games?",
+            "question": "What did original PlayStation owners have to slot in to save their games?",
             "answer": "A memory card",
             "accept": []
           },
@@ -13930,7 +13959,7 @@
       },
       {
         "id": "plot-holes",
-        "title": "Plot Holes",
+        "title": "Lost the Plot",
         "blurb": "Name the film from a deliberately unhelpful summary.",
         "clues": [
           {
@@ -14295,8 +14324,8 @@
       },
       {
         "id": "poorly-described-video-games",
-        "title": "Poorly Described Video Games",
-        "blurb": "Name the game from a deliberately vague description.",
+        "title": "Name That Game",
+        "blurb": "Name the video game from a deliberately vague description.",
         "clues": [
           {
             "id": "poorly-described-video-games-1a",
@@ -14437,7 +14466,8 @@
             "question": "An outlaw rides his horse through the dying days of the Wild West.",
             "answer": "Red Dead Redemption",
             "accept": [
-              "Red Dead Redemption 2"
+              "Red Dead Redemption 2",
+              "Red Dead"
             ]
           },
           {
@@ -15536,7 +15566,7 @@
             ]
           }
         ],
-        "title": "Real Creamers"
+        "title": "Cream of the Crop"
       },
       {
         "id": "pw-09",
@@ -15729,7 +15759,7 @@
             "accept": []
           }
         ],
-        "title": "Ring Ring"
+        "title": "Put a Ring on It"
       },
       {
         "id": "roman-around",
@@ -16096,7 +16126,7 @@
             "id": "cat-03-x15",
             "value": 500,
             "difficulty": 5,
-            "question": "Which French brothers held the first paid public film screening, in Paris in 1895?",
+            "question": "Which French brothers held a paid public film screening in Paris in December 1895 that is often called the birth of cinema?",
             "answer": "The Lumière brothers",
             "accept": [
               "Lumière",
@@ -16619,7 +16649,7 @@
           },
           {
             "id": "gn-09-4",
-            "notes": "Twelve of the passengers stab him in turn.",
+            "notes": "Twelve people stab him in turn: the conductor and every suspect in the coach bar one.",
             "value": 400,
             "accept": [
               "All of them",
@@ -17272,7 +17302,7 @@
             "accept": [
               "Van Gogh"
             ],
-            "notes": "She said he came into her family's shop to buy canvas, and that he was rude and scruffy."
+            "notes": "She said she met him in her uncle's fabric shop when she was about 13, and that he was very disagreeable and reeked of alcohol."
           },
           {
             "id": "os-01-x14",
@@ -17531,13 +17561,13 @@
             "id": "pm-03-x04",
             "value": 200,
             "difficulty": 2,
-            "question": "To the nearest 500 kilometres, how long is the route of the Tour de France?",
-            "answer": "About 3,500 km",
+            "question": "To the nearest 1,000 kilometres, how long is the route of the Tour de France?",
+            "answer": "About 3,300 km (accept 3,000)",
             "accept": [
-              "3,500 km",
-              "3,400 km"
+              "3,000 km",
+              "3,300 km"
             ],
-            "notes": "It changes every year: between about 3,300 and 3,500 km in recent Tours."
+            "notes": "It changes every year: between about 3,200 and 3,500 km in recent Tours."
           },
           {
             "id": "pm-03-x05",
@@ -17700,9 +17730,10 @@
             "accept": [
               "380,000 km",
               "384,400 km",
-              "384,000 km"
+              "384,000 km",
+              "390,000 km"
             ],
-            "notes": "384,400 km on average."
+            "notes": "384,400 km is the usual figure. Averaged over time it is about 385,000 km, so take 380,000 or 390,000."
           },
           {
             "id": "pm-03-x14",
@@ -17731,7 +17762,7 @@
             "notes": "149.6 million km on average."
           }
         ],
-        "title": "Tip2Tip"
+        "title": "Go the Distance"
       },
       {
         "id": "os-11",
@@ -17751,7 +17782,7 @@
             "id": "os-11-x01",
             "value": 100,
             "difficulty": 1,
-            "question": "Which English singer-songwriter names his albums after mathematical symbols, such as \"÷\" and \"=\"?",
+            "question": "Which English singer-songwriter named five of his albums after mathematical symbols, such as \"÷\" and \"=\"?",
             "answer": "Ed Sheeran",
             "accept": [
               "Sheeran"
@@ -17803,7 +17834,7 @@
             "id": "os-11-x06",
             "value": 200,
             "difficulty": 2,
-            "question": "Which singer left Take That and went solo with \"Angels\"?",
+            "question": "Which singer left Take That in 1995 and had his biggest solo hit with \"Angels\"?",
             "answer": "Robbie Williams",
             "accept": []
           },
@@ -17915,7 +17946,7 @@
       },
       {
         "id": "trillionaire-things",
-        "title": "Trillionaire Things",
+        "title": "Money Talks",
         "blurb": "Money, brands and the very rich.",
         "clues": [
           {
@@ -18494,7 +18525,7 @@
       },
       {
         "id": "cat-09",
-        "blurb": "History, from last century to the Middle Ages.",
+        "blurb": "History, from last century back to the ancient world.",
         "clues": [
           {
             "id": "cat-09-1",
@@ -18520,7 +18551,7 @@
             "id": "cat-09-x02",
             "value": 100,
             "difficulty": 1,
-            "question": "Which plague of the 1340s killed perhaps a third of Europe's people?",
+            "question": "Which plague of the 1340s killed between a third and a half of Europe's people?",
             "answer": "The Black Death",
             "accept": [
               "Bubonic plague"
@@ -19834,7 +19865,7 @@
             "question": "Which electric vehicle runs on rails laid along city streets?",
             "answer": "A tram",
             "accept": [],
-            "notes": "A train fits the rails, but it has a second N in it. Only \"tram\" can be spelled from \"streaming\"."
+            "notes": "\"Train\" can be spelled from \"streaming\" too, but trains do not run along city streets."
           },
           {
             "id": "pw-05-x05",
@@ -20082,7 +20113,7 @@
             "id": "world-leaders-3d",
             "value": 300,
             "difficulty": 3,
-            "question": "Which revolutionary led Cuba from 1959 until 2008?",
+            "question": "Which revolutionary led Cuba from 1959 until he stepped down as president in 2008?",
             "answer": "Fidel Castro",
             "accept": [
               "Castro"
