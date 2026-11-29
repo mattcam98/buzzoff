@@ -43,7 +43,8 @@ function overflows(box: HTMLElement) {
 function fit(box: HTMLElement, tiles?: string) {
   const full = () => (tiles ? [...box.querySelectorAll<HTMLElement>(tiles)] : [box]).some(overflows);
   box.style.removeProperty('--fit');
-  for (let percent = 96; percent >= 40 && full(); percent -= 4) box.style.setProperty('--fit', String(percent / 100));
+  // Down to a third: full sizes are set for the far side of the room, so a crowded screen has further to bring them down.
+  for (let percent = 96; percent >= 32 && full(); percent -= 4) box.style.setProperty('--fit', String(percent / 100));
 }
 
 /** A ref for a box whose contents must fit it. Given `tiles`, a selector, it is each of those inside the box that must hold its own. */

@@ -443,8 +443,8 @@ function Podiums({ pub, players }: SceneProps) {
   const lastJudged = clue?.judgments.at(-1);
 
   return (
-    // A dozen stand side by side; a bigger room goes onto a second row, and then a third.
-    <footer className="tv-podiums" data-count={list.length > 8 ? 'many' : list.length > 5 ? 'some' : 'few'} style={inRows(list.length, rowsOf(list.length, 12, 3))}>
+    // Eight stand side by side, where a name can still be read across the room; a bigger room goes onto a second row, and then a third.
+    <footer className="tv-podiums" data-count={list.length > 8 ? 'many' : list.length > 5 ? 'some' : 'few'} style={inRows(list.length, rowsOf(list.length, 8, 3))}>
       {list.map((p) => {
         const out = p.eliminated || (clue?.excluded.includes(p.id) && clue.stage !== 'result');
         const flash = clue?.stage === 'result' || clue?.stage === 'open' ? lastJudged && lastJudged.playerId === p.id && lastJudged : null;
